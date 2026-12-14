@@ -98,6 +98,13 @@ namespace Content.Client.RoundEnd
                 Name = Loc.GetString("round-end-summary-window-player-manifest-tab-title")
             };
 
+            // Stories-Filter-Manifest-Start
+            var searchLineEdit = new LineEdit
+            {
+                PlaceHolder = "Поиск игрока..."
+            };
+            // Stories-Filter-Manifest-End
+
             var playerInfoContainerScrollbox = new ScrollContainer
             {
                 VerticalExpand = true,
@@ -111,6 +118,10 @@ namespace Content.Client.RoundEnd
             //Put observers at the bottom of the list. Put antags on top.
             var sortedPlayersInfo = playersInfo.OrderBy(p => p.Observer).ThenBy(p => !p.Antag);
 
+            // Stories-Filter-Manifest-Start
+            var playerRows = new List<(RoundEndMessageEvent.RoundEndPlayerInfo Info, BoxContainer Row)>();
+            // Stories-Filter-Manifest-End
+
             //Create labels for each player info.
             foreach (var playerInfo in sortedPlayersInfo)
             {
@@ -118,6 +129,10 @@ namespace Content.Client.RoundEnd
                 {
                     Orientation = LayoutOrientation.Horizontal,
                 };
+
+                // Stories-Filter-Manifest-Start
+                playerRows.Add((playerInfo, hBox));
+                // Stories-Filter-Manifest-End
 
                 var playerInfoText = new RichTextLabel
                 {
@@ -161,7 +176,21 @@ namespace Content.Client.RoundEnd
                 hBox.AddChild(playerInfoText);
                 playerInfoContainer.AddChild(hBox);
             }
+            // Stories-Filter-Manifest-Start
+            searchLineEdit.OnTextChanged += _ =>
+            {
+                var query = searchLineEdit.Text.Trim();
 
+                foreach (var (info, row) in playerRows)
+                {
+                    var searchText = $"{info.PlayerOOCName} {info.PlayerICName} {Loc.GetString(info.Role)}";
+                    var matches = searchText.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+                    row.Visible = matches;
+                }
+            };
+            playerManifestTab.AddChild(searchLineEdit);
+            // Stories-Filter-Manigest-End
             playerInfoContainerScrollbox.AddChild(playerInfoContainer);
             playerManifestTab.AddChild(playerInfoContainerScrollbox);
 
